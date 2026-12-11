@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import train_test_split
 import pandas as pd
@@ -26,7 +27,7 @@ def load_data(filepath: str) -> pd.DataFrame:
 
     return data
 
-def model_in_sample(filepath: str, features: list, max_leaf_nodes: int = None) -> dataclass:
+def model_in_sample(filepath: str, features: list, max_leaf_nodes: int = None) -> ModelResult:
     """Return a model which is tested using data from within the training set."""
 
     data = load_data(filepath)
@@ -72,7 +73,7 @@ def model_in_sample(filepath: str, features: list, max_leaf_nodes: int = None) -
             mae = mae
             )
 
-def model_test_split(filepath: str, features: list, max_leaf_nodes: int = None) -> dataclass:
+def model_test_split(filepath: str, features: list, max_leaf_nodes: int = None) -> ModelResult:
     """Return a model which is tested using data seperated from the training set prior
         to fitting."""
     
@@ -123,6 +124,39 @@ def get_mae(max_leaf_nodes: int, filepath:str, features: list ) -> float:
     model = model_test_split(filepath, features, max_leaf_nodes)
     return model.mae
 
+def random_forest(filepath: str, features: list) -> ModelResult:
+    """
+    Return a random forest model.
+
+    Random forest uses many trees, and it makes a prediction by averaging the predictions of
+    each component tree. Generally, it has much better predicitive accuracy than a single
+    decision tree (and works quite well in this context using the default perameters).
+    """
+    data = load_data(filepath)
+    
+    y = data.Price
+    X = data[features]
+
+    d.log(X.describe())
+    d.log(X.head())
+
+    train_X, val_X, train_y, val_y = train_test_split(X, y, random_state = 0)
+
+    # Instead of using the DecisionTreeRegressor function, we use RandomForestRegressor
+    model = RandomForestRegressor(random_state = 1)
+
+    model.fit(train_X, train_y)
+    predictions = model.predict(val_X)
+
+    mae = mean_absolute_error(val_y, predictions)
+
+    return ModelResult(
+            model = model,
+            X = X, 
+            y = y, 
+            predictions = predictions,
+            mae = mae
+            )
 
 
 def main() -> None:
@@ -170,10 +204,10 @@ def main() -> None:
     """
     A method for controlling the fitting of a model is by limiting the max leaf nodes
     a model can have. The more leaf nodes available to a model, the more we move towards
-    overfitting, by constraining the model's learning to the bounds of its dataset.
+    overfitting by making the model too complex and therefore less versatile.
 
-    By using something like the loop below, we can determine, roughly, the best tree depth
-    for an accurate model, then generate a model with that tree depth to use on our
+    By using something like the loop below, we can determine, roughly, the best tree size
+    for an accurate model, then generate a model with that tree size to use on our
     actual data.
     """
     print("\n---------\nOver and under fitting the model.\n----\n")
@@ -193,21 +227,36 @@ def main() -> None:
     """
     As we now know the parameters to produce the best model from our data, we can specify the
     max_leaf_nodes and use all the data for fitting.
+
+    In a real-world scenario, we would now evaluate the data against more independant data,
+    but this is beyond the scope of this project.
     """
 
     final_model = model_in_sample('data/melb_data.csv', features, max_leaf_nodes=best_tree)
+
+    reduction_percentage = ((melbourne_test_split.mae - final_model.mae) / melbourne_test_split.mae) * 100
+
+    print(f"\nModel in sample mae: {melbourne_test_split.mae}")
+    print(f"Final model mae: {final_model.mae}")
+    print(f"Total difference: {melbourne_test_split.mae - final_model.mae}, or {reduction_percentage:.2f}%.")
+    
+    print("\n---------\nRandom Forest model\n----\n")
+
+    forest_model = random_forest('data/melb_data.csv', features)
+
+    reduction_percentage = ((forest_model.mae - final_model.mae) / forest_model.mae) * 100
     
 
-    # random forests here
-    # maybe also compare the old models to the same models with specified max_leaf_nodes mae?
-
-
+    """
+    The final model will stil have the best MAE, but this is only due to the steps taken
+    to refine it. Using default parameters, the Random Forest model produces a lower reliable
+    MAE than the Test Split model.
     
+    """
+    print(f"Random forest mae: {forest_model.mae}")
+    print(f"Random forest is only {reduction_percentage}% higher than the final model\nbut is using default parameters.")
+   
     
-
-    
-
-
 
 
 if __name__ == "__main__":
