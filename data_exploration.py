@@ -232,7 +232,7 @@ def main() -> None:
     but this is beyond the scope of this project.
     """
 
-    final_model = model_in_sample('data/melb_data.csv', features, max_leaf_nodes=best_tree)
+    final_model = model_test_split('data/melb_data.csv', features, max_leaf_nodes=best_tree)
 
     reduction_percentage = ((melbourne_test_split.mae - final_model.mae) / melbourne_test_split.mae) * 100
 
@@ -244,7 +244,7 @@ def main() -> None:
 
     forest_model = random_forest('data/melb_data.csv', features)
 
-    reduction_percentage = ((forest_model.mae - final_model.mae) / forest_model.mae) * 100
+    reduction_percentage = ((final_model.mae - forest_model.mae ) / final_model.mae) * 100
     
 
     """
@@ -254,7 +254,7 @@ def main() -> None:
     
     """
     print(f"Random forest mae: {forest_model.mae}")
-    print(f"Random forest is only {reduction_percentage}% higher than the final model\nbut is using default parameters.")
+    print(f"Random forest is {reduction_percentage:.2f}% lower (better) than the final model\nand is using default parameters.")
    
     
 

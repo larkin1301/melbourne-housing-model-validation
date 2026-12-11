@@ -141,3 +141,9 @@ The current implementation uses a fixed train/validation split for model selecti
 - Python
 - pandas
 - scikit-learn
+
+## Data source
+
+The Melbourne housing dataset was sourced from Kaggle:
+
+Dansbecker. (n.d.). *Melbourne Housing Snapshot* [Dataset]. Kaggle. https://www.kaggle.com/datasets/dansbecker/melbourne-housing-snapshot
